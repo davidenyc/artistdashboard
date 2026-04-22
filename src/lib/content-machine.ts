@@ -1,5 +1,23 @@
 import { randomUUID } from "node:crypto";
-import type { GeneratedContent } from "@/lib/types";
+import type { GeneratedContent, PostingRecommendation } from "@/lib/types";
+
+type SongGenerationInput = {
+  songId: string;
+  songTitle: string;
+};
+
+type ConceptBlueprint = {
+  conceptTitle: string;
+  hooks: string[];
+  shotList: string[];
+  captions: {
+    mysterious: string;
+    emotional: string;
+    "high-energy": string;
+  };
+  hashtags: string[];
+  postingRecommendation: PostingRecommendation;
+};
 
 const normalizeTag = (value: string) =>
   value
@@ -11,62 +29,98 @@ const normalizeTag = (value: string) =>
     .map((part) => part[0]?.toUpperCase() + part.slice(1))
     .join("");
 
-export const generateSongContent = (songId: string, songTitle: string): GeneratedContent[] => {
-  const titleTag = normalizeTag(songTitle) || "NewRelease";
-  const now = new Date().toISOString();
+const createConceptBlueprints = ({ songTitle }: SongGenerationInput): ConceptBlueprint[] => {
+  const baseTag = normalizeTag(songTitle) || "NewRelease";
 
-  const concepts = [
+  return [
     {
       conceptTitle: "Cinematic opener",
-      hook: `Open with the first five seconds of '${songTitle}' over your strongest visual and end on the release link.`,
-      shotIdea: "Lead with the cover art, punch in to artist footage, and land on a CTA frame.",
+      hooks: [
+        `If '${songTitle}' had a trailer, this would be the first frame.`,
+        `Three seconds into '${songTitle}' and the whole mood changes.`,
+        `The fastest way to understand '${songTitle}' is to feel the first drop.`,
+      ],
+      shotList: [
+        "Open on cover art or title card for instant recognition.",
+        "Cut to strongest performance or lifestyle visual on beat.",
+        "Show one bold lyric or mood phrase on screen.",
+        "End with release link CTA and artist tag.",
+      ],
       captions: {
-        mysterious: `There is something hidden inside '${songTitle}'. Press play and find it for yourself.`,
-        emotional: `'${songTitle}' came from a very real place for me. I hope it meets you there too.`,
-        "high-energy": `'${songTitle}' is officially out and it hits from the first frame. Run it up.`,
+        mysterious: `Some songs explain themselves. '${songTitle}' makes you chase the feeling.`,
+        emotional: `I made '${songTitle}' for the moments that hit before you have words for them.`,
+        "high-energy": `This is your sign to hit play on '${songTitle}' and run it all the way up.`,
       },
+      hashtags: [`#${baseTag}`, "#NewMusic", "#SongDrop", "#CinematicEdit", "#NowPlaying"],
+      postingRecommendation: "instagram_reel",
     },
     {
       conceptTitle: "Lyric spotlight",
-      hook: "Turn the sharpest lyric into a text-driven short that drops into the chorus.",
-      shotIdea: "Use a single hero visual with animated lyric text and a fast cut to the beat switch.",
+      hooks: [
+        `One line from '${songTitle}' can carry the whole post.`,
+        `This lyric is the part people will repeat back from '${songTitle}'.`,
+        `Pause on this line, then let '${songTitle}' answer it.`,
+      ],
+      shotList: [
+        "Start on a close crop or static hero frame.",
+        "Animate the key lyric in sync with the vocal.",
+        "Cut into chorus or strongest instrumental transition.",
+        "Close with a simple listen-now CTA.",
+      ],
       captions: {
-        mysterious: `One line from '${songTitle}' says more than a full conversation.`,
-        emotional: `This lyric from '${songTitle}' still gets me every time.`,
-        "high-energy": `This is the line everyone is going to scream back from '${songTitle}'.`,
+        mysterious: `The line that unlocked '${songTitle}' is hiding in plain sight.`,
+        emotional: `This lyric from '${songTitle}' still lands on me every single time.`,
+        "high-energy": `If this line from '${songTitle}' doesn’t make you spin the full track, nothing will.`,
       },
+      hashtags: [`#${baseTag}`, "#Lyrics", "#Songwriter", "#MusicMarketing", "#ArtistGrowth"],
+      postingRecommendation: "youtube_short",
     },
     {
       conceptTitle: "Momentum post",
-      hook: "Make it feel like a movement by stacking reactions, visuals, and a clean CTA.",
-      shotIdea: "Use your best performance clip, quick asset montage, and end with a release swipe-up prompt.",
+      hooks: [
+        `This is how '${songTitle}' moves when people actually feel it.`,
+        `Build the post like a wave, then let '${songTitle}' crash in.`,
+        `A fast montage is the easiest way to make '${songTitle}' impossible to scroll past.`,
+      ],
+      shotList: [
+        "Lead with a quick montage of best supporting assets.",
+        "Drop into artist performance, reaction, or behind-the-scenes moment.",
+        "Flash release title, cover art, and strongest visual motif.",
+        "Finish with social proof or direct stream CTA.",
+      ],
       captions: {
-        mysterious: `The world around '${songTitle}' is just getting started.`,
-        emotional: `Thank you for every stream, save, and message around '${songTitle}'.`,
-        "high-energy": `New era, new drop, new reason to loop '${songTitle}' all day.`,
+        mysterious: `The world around '${songTitle}' is only getting louder from here.`,
+        emotional: `Every save, replay, and message around '${songTitle}' means more than you know.`,
+        "high-energy": `New drop. New era. '${songTitle}' is built to move fast and hit hard.`,
       },
+      hashtags: [`#${baseTag}`, "#TikTokMusic", "#IndieArtist", "#ReleaseCampaign", "#MusicContent"],
+      postingRecommendation: "tiktok",
     },
   ];
+};
 
-  return concepts.map((concept, index) => ({
+export const generateSongContent = ({
+  songId,
+  songTitle,
+}: SongGenerationInput): GeneratedContent[] => {
+  const now = new Date().toISOString();
+
+  return createConceptBlueprints({ songId, songTitle }).map((concept, index) => ({
     id: randomUUID(),
     songId,
     conceptNumber: index + 1,
     conceptTitle: concept.conceptTitle,
-    hook: concept.hook,
-    shotIdea: concept.shotIdea,
+    hook: concept.hooks[0],
+    hooks: concept.hooks,
+    shotIdea: concept.shotList[0],
+    shotList: concept.shotList,
     captions: [
       { tone: "mysterious", text: concept.captions.mysterious },
       { tone: "emotional", text: concept.captions.emotional },
       { tone: "high-energy", text: concept.captions["high-energy"] },
     ],
-    hashtags: [
-      `#${titleTag}`,
-      "#NewMusic",
-      "#ArtistMarketing",
-      "#ContentMachine",
-      "#ReleaseCampaign",
-    ],
+    hashtags: concept.hashtags,
+    postingRecommendation: concept.postingRecommendation,
     createdAt: now,
   }));
 };

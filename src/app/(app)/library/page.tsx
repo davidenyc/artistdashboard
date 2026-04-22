@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Badge } from "@/components/badge";
 import { SectionCard } from "@/components/section-card";
 import { getLibraryView } from "@/lib/demo-store";
@@ -56,6 +57,12 @@ export default async function LibraryPage({
                     <Badge key={asset.id}>{titleCase(asset.kind)}</Badge>
                   ))}
                 </div>
+                <Link
+                  href={`/songs/${entry.song.id}`}
+                  className="mt-4 inline-flex rounded-full border border-stone-900/10 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-900 hover:text-stone-50"
+                >
+                  Open song detail
+                </Link>
               </div>
             </div>
 
@@ -68,6 +75,9 @@ export default async function LibraryPage({
                   <div className="flex flex-wrap items-center gap-3">
                     <Badge>Concept {concept.conceptNumber}</Badge>
                     <h3 className="text-lg font-semibold text-stone-950">{concept.conceptTitle}</h3>
+                    <span className="rounded-full bg-white px-3 py-1 text-xs font-medium uppercase tracking-[0.2em] text-stone-700">
+                      {titleCase(concept.postingRecommendation)}
+                    </span>
                   </div>
                   <p className="mt-4 text-sm font-medium text-stone-500">Hook</p>
                   <p className="mt-1 text-sm leading-6 text-stone-700">{concept.hook}</p>

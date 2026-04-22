@@ -1,6 +1,6 @@
 # 6dsix Content Machine
 
-6dsix Content Machine is a Next.js app for managing song-driven short-form marketing. Upload a song bundle, generate three content concepts with caption variants and hashtags, schedule posts, and track placeholder analytics.
+6dsix Content Machine is a Next.js app for managing song-driven short-form marketing. Upload a song bundle, generate three content concepts with hook lines, caption variants, hashtags, shot lists, posting recommendations, schedule posts, and track placeholder analytics.
 
 ## Stack
 
@@ -17,6 +17,7 @@
 - Protected app routes that admit only the configured admin email
 - Supabase-backed persistence for songs, assets, generated content, scheduled posts, and placeholder analytics rows
 - Supabase Storage uploads for audio, cover art, and supporting media
+- Per-song content generation details with regenerate support on a song detail page
 - Existing dashboard, upload, library, scheduler, and analytics UX preserved
 
 ## Supabase assumptions
@@ -49,6 +50,7 @@ Then set:
 
 1. Create a Supabase project.
 2. In Supabase SQL Editor, run [supabase/schema.sql](/Users/davideclarkson/Documents/New project/sixdsix-content-machine/supabase/schema.sql).
+   If you already ran an older version of the schema, also run [20260422_slice3_content_generation.sql](/Users/davideclarkson/Documents/New project/sixdsix-content-machine/supabase/migrations/20260422_slice3_content_generation.sql).
 3. In Supabase Auth, create one email/password user for the admin.
 4. Set that same email address as `ADMIN_EMAIL` in `.env.local`.
 5. Confirm the storage bucket name matches `SUPABASE_STORAGE_BUCKET`.

@@ -26,15 +26,20 @@ export type CaptionVariant = {
   text: string;
 };
 
+export type PostingRecommendation = "tiktok" | "instagram_reel" | "youtube_short";
+
 export type GeneratedContent = {
   id: string;
   songId: string;
   conceptNumber: number;
   conceptTitle: string;
   hook: string;
+  hooks: string[];
   shotIdea: string;
+  shotList: string[];
   captions: CaptionVariant[];
   hashtags: string[];
+  postingRecommendation: PostingRecommendation;
   createdAt: string;
 };
 

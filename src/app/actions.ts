@@ -7,6 +7,8 @@ import { generateSongContent } from "@/lib/content-machine";
 import {
   createId,
   getGeneratedContentById,
+  getSongDetail,
+  replaceSongGeneratedContent,
   saveScheduledPost,
   saveSongBundle,
 } from "@/lib/demo-store";
@@ -97,17 +99,23 @@ export const uploadSongAction = async (formData: FormData) => {
     status: "generated",
   };
 
+  const generatedContent = generateSongContent({
+    songId,
+    songTitle: title,
+  });
+
   await saveSongBundle({
     song,
     assets,
-    generatedContent: generateSongContent(songId, title),
+    generatedContent,
   });
 
   revalidatePath("/dashboard");
   revalidatePath("/upload");
   revalidatePath("/library");
   revalidatePath("/scheduler");
-  redirect("/library?created=1");
+  revalidatePath(`/songs/${songId}`);
+  redirect(`/songs/${songId}?created=1`);
 };
 
 export const schedulePostAction = async (formData: FormData) => {
@@ -140,5 +148,38 @@ export const schedulePostAction = async (formData: FormData) => {
   revalidatePath("/dashboard");
   revalidatePath("/library");
   revalidatePath("/scheduler");
+  revalidatePath(`/songs/${content.songId}`);
   redirect("/scheduler?scheduled=1");
+};
+
+export const generateContentIdeasAction = async (formData: FormData) => {
+  await requireAdminSession();
+
+  const songId = String(formData.get("songId") ?? "").trim();
+
+  if (!songId) {
+    redirect("/library");
+  }
+
+  const detail = await getSongDetail(songId);
+
+  if (!detail) {
+    redirect("/library");
+  }
+
+  const generatedContent = generateSongContent({
+    songId: detail.song.id,
+    songTitle: detail.song.title,
+  });
+
+  await replaceSongGeneratedContent({
+    songId: detail.song.id,
+    generatedContent,
+  });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/library");
+  revalidatePath("/scheduler");
+  revalidatePath(`/songs/${detail.song.id}`);
+  redirect(`/songs/${detail.song.id}?generated=1`);
 };

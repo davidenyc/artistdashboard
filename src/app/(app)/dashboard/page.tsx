@@ -61,6 +61,12 @@ export default async function DashboardPage() {
                 </div>
                 <div className="flex gap-2">
                   <Link
+                    href={`/songs/${entry.song.id}`}
+                    className="rounded-full border border-stone-900/10 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-900 hover:text-stone-50"
+                  >
+                    View song
+                  </Link>
+                  <Link
                     href="/library"
                     className="rounded-full border border-stone-900/10 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-900 hover:text-stone-50"
                   >

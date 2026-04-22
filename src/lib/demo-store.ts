@@ -36,9 +36,12 @@ type GeneratedContentRow = {
   concept_number: number;
   concept_title: string;
   hook: string;
+  hooks: string[] | null;
   shot_idea: string;
+  shot_list: string[] | null;
   captions: CaptionVariant[];
   hashtags: string[];
+  posting_recommendation: GeneratedContent["postingRecommendation"];
   created_at: string;
 };
 
@@ -90,9 +93,12 @@ const toGeneratedContent = (row: GeneratedContentRow): GeneratedContent => ({
   conceptNumber: row.concept_number,
   conceptTitle: row.concept_title,
   hook: row.hook,
+  hooks: row.hooks?.length ? row.hooks : [row.hook],
   shotIdea: row.shot_idea,
+  shotList: row.shot_list?.length ? row.shot_list : [row.shot_idea],
   captions: row.captions,
   hashtags: row.hashtags,
+  postingRecommendation: row.posting_recommendation ?? "tiktok",
   createdAt: row.created_at,
 });
 
@@ -199,9 +205,12 @@ export const saveSongBundle = async ({
         concept_number: item.conceptNumber,
         concept_title: item.conceptTitle,
         hook: item.hook,
+        hooks: item.hooks,
         shot_idea: item.shotIdea,
+        shot_list: item.shotList,
         captions: item.captions,
         hashtags: item.hashtags,
+        posting_recommendation: item.postingRecommendation,
         created_at: item.createdAt,
       })),
     );
@@ -225,6 +234,89 @@ export const getGeneratedContentById = async (generatedContentId: string) => {
   }
 
   return toGeneratedContent(data as GeneratedContentRow);
+};
+
+export const replaceSongGeneratedContent = async ({
+  songId,
+  generatedContent,
+}: {
+  songId: string;
+  generatedContent: GeneratedContent[];
+}) => {
+  const supabase = createSupabaseAdminClient();
+  const { data: existingRows, error: existingError } = await supabase
+    .from("generated_content")
+    .select("id, concept_number")
+    .eq("song_id", songId);
+
+  if (existingError) throw existingError;
+
+  const sortedExisting = [...(existingRows ?? [])].sort(
+    (a, b) => a.concept_number - b.concept_number,
+  );
+
+  for (const [index, item] of generatedContent.entries()) {
+    const existing = sortedExisting[index];
+    const payload = {
+      id: existing?.id ?? item.id,
+      song_id: item.songId,
+      concept_number: item.conceptNumber,
+      concept_title: item.conceptTitle,
+      hook: item.hook,
+      hooks: item.hooks,
+      shot_idea: item.shotIdea,
+      shot_list: item.shotList,
+      captions: item.captions,
+      hashtags: item.hashtags,
+      posting_recommendation: item.postingRecommendation,
+      created_at: item.createdAt,
+    };
+
+    if (existing) {
+      const { error: updateError } = await supabase
+        .from("generated_content")
+        .update(payload)
+        .eq("id", existing.id);
+
+      if (updateError) throw updateError;
+    } else {
+      const { error: insertError } = await supabase.from("generated_content").insert(payload);
+
+      if (insertError) throw insertError;
+    }
+  }
+
+  const { error: songError } = await supabase
+    .from("songs")
+    .update({ status: generatedContent.length > 0 ? "generated" : "draft" })
+    .eq("id", songId);
+
+  if (songError) throw songError;
+
+  return generatedContent;
+};
+
+export const getSongDetail = async (songId: string) => {
+  const db = await readDatabase();
+  const song = db.songs.find((entry) => entry.id === songId) ?? null;
+
+  if (!song) {
+    return null;
+  }
+
+  return {
+    song,
+    coverArt: db.assets.find((asset) => asset.songId === songId && asset.kind === "coverArt") ?? null,
+    assets: db.assets.filter((asset) => asset.songId === songId),
+    generatedContent: db.generatedContent
+      .filter((item) => item.songId === songId)
+      .sort((a, b) => a.conceptNumber - b.conceptNumber),
+    scheduledPosts: db.scheduledPosts.filter((item) => item.songId === songId),
+    postResults: db.postResults.filter((result) => {
+      const scheduledPost = db.scheduledPosts.find((post) => post.id === result.scheduledPostId);
+      return scheduledPost?.songId === songId;
+    }),
+  };
 };
 
 export const saveScheduledPost = async (scheduledPost: ScheduledPost) => {

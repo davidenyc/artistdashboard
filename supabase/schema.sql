@@ -25,9 +25,12 @@ create table if not exists public.generated_content (
   concept_number integer not null,
   concept_title text not null,
   hook text not null,
+  hooks jsonb not null default '[]'::jsonb,
   shot_idea text not null,
+  shot_list jsonb not null default '[]'::jsonb,
   captions jsonb not null default '[]'::jsonb,
   hashtags text[] not null default '{}',
+  posting_recommendation text not null default 'tiktok' check (posting_recommendation in ('tiktok', 'instagram_reel', 'youtube_short')),
   created_at timestamptz not null default timezone('utc', now())
 );
 
