@@ -1,0 +1,5 @@
+<svg width="800" height="500" viewBox="0 0 800 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="500" rx="36" fill="#17110C"/>
+  <path d="M80 250H160L190 150L240 350L300 110L360 390L410 180L470 320L530 120L590 300L650 170L720 250" stroke="#F6B17A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="80" y="92" fill="#F6EDE1" font-family="Arial, sans-serif" font-size="42" font-weight="700">Demo Audio</text>
+</svg>

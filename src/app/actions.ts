@@ -1,0 +1,136 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createSession, destroySession, validateCredentials } from "@/lib/auth";
+import { generateSongContent } from "@/lib/content-machine";
+import { createId, readDatabase, saveScheduledPost, saveSongBundle } from "@/lib/demo-store";
+import { saveUploadedFile } from "@/lib/uploads";
+import type { Asset, ScheduledPost, Song } from "@/lib/types";
+
+export const loginAction = async (formData: FormData) => {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "").trim();
+
+  if (!validateCredentials({ email, password })) {
+    redirect("/login?error=invalid");
+  }
+
+  await createSession();
+  redirect("/dashboard");
+};
+
+export const logoutAction = async () => {
+  await destroySession();
+  redirect("/login");
+};
+
+export const uploadSongAction = async (formData: FormData) => {
+  const title = String(formData.get("title") ?? "").trim();
+  const releaseLink = String(formData.get("releaseLink") ?? "").trim();
+  const audioFile = formData.get("audioFile");
+  const coverArt = formData.get("coverArt");
+  const assetFiles = formData.getAll("assetFiles");
+
+  if (!title || !releaseLink || !(audioFile instanceof File) || !(coverArt instanceof File)) {
+    redirect("/upload?error=missing");
+  }
+
+  const songId = createId("song");
+  const assets: Asset[] = [];
+  const now = new Date().toISOString();
+
+  const audioUpload = await saveUploadedFile(audioFile, songId);
+  assets.push({
+    id: createId("asset"),
+    songId,
+    kind: "audio",
+    label: "Primary audio",
+    fileName: audioUpload.fileName,
+    filePath: audioUpload.filePath,
+    mimeType: audioUpload.mimeType,
+    createdAt: now,
+  });
+
+  const coverUpload = await saveUploadedFile(coverArt, songId);
+  assets.push({
+    id: createId("asset"),
+    songId,
+    kind: "coverArt",
+    label: "Cover art",
+    fileName: coverUpload.fileName,
+    filePath: coverUpload.filePath,
+    mimeType: coverUpload.mimeType,
+    createdAt: now,
+  });
+
+  const additionalFiles = assetFiles.filter(
+    (item): item is File => item instanceof File && item.size > 0,
+  );
+
+  for (const file of additionalFiles) {
+    const upload = await saveUploadedFile(file, songId);
+    assets.push({
+      id: createId("asset"),
+      songId,
+      kind: upload.mimeType.startsWith("video/") ? "video" : "image",
+      label: `Supporting asset ${assets.length - 1}`,
+      fileName: upload.fileName,
+      filePath: upload.filePath,
+      mimeType: upload.mimeType,
+      createdAt: now,
+    });
+  }
+
+  const song: Song = {
+    id: songId,
+    title,
+    releaseLink,
+    createdAt: now,
+    status: "generated",
+  };
+
+  await saveSongBundle({
+    song,
+    assets,
+    generatedContent: generateSongContent(songId, title),
+  });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/upload");
+  revalidatePath("/library");
+  revalidatePath("/scheduler");
+  redirect("/library?created=1");
+};
+
+export const schedulePostAction = async (formData: FormData) => {
+  const generatedContentId = String(formData.get("generatedContentId") ?? "");
+  const platform = String(formData.get("platform") ?? "") as ScheduledPost["platform"];
+  const scheduledFor = String(formData.get("scheduledFor") ?? "");
+
+  if (!generatedContentId || !platform || !scheduledFor) {
+    redirect("/scheduler?error=missing");
+  }
+
+  const db = await readDatabase();
+  const content = db.generatedContent.find((item) => item.id === generatedContentId);
+
+  if (!content) {
+    redirect("/scheduler?error=missing");
+  }
+
+  await saveScheduledPost({
+    id: createId("schedule"),
+    songId: content.songId,
+    generatedContentId,
+    platform,
+    scheduledFor: new Date(scheduledFor).toISOString(),
+    status: "planned",
+    createdAt: new Date().toISOString(),
+  });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/library");
+  revalidatePath("/scheduler");
+  redirect("/scheduler?scheduled=1");
+};
