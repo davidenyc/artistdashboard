@@ -20,8 +20,8 @@ export default async function LoginPage({
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-stone-200/85 sm:text-lg">
             Upload a song, generate content variations, queue your posts, and track what hits.
-            This MVP ships with local demo storage and a Supabase-ready schema so you can move fast
-            now and harden the stack next.
+            This MVP is wired for Supabase Auth, database persistence, and storage while keeping the
+            original product flow lightweight and maintainable.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[
@@ -50,7 +50,7 @@ export default async function LoginPage({
               </h2>
             </div>
             <span className="rounded-full bg-stone-900 px-3 py-1 text-xs font-medium uppercase tracking-[0.2em] text-stone-50">
-              {hasSupabaseConfig ? "Supabase Ready" : "Demo Mode"}
+              {hasSupabaseConfig ? "Supabase Ready" : "Setup Needed"}
             </span>
           </div>
 
@@ -69,14 +69,13 @@ export default async function LoginPage({
               <input
                 name="password"
                 type="password"
-                defaultValue={env.adminPassword}
                 className="w-full rounded-2xl border border-stone-900/10 bg-stone-50 px-4 py-3 outline-none transition focus:border-stone-900/40 focus:bg-white"
               />
             </label>
             {error === "invalid" ? (
               <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                Invalid admin credentials. Update the values or set `ADMIN_EMAIL` and
-                `ADMIN_PASSWORD`.
+                Invalid admin credentials. Sign in with the Supabase Auth user configured for
+                `ADMIN_EMAIL`.
               </p>
             ) : null}
             <button
@@ -88,11 +87,10 @@ export default async function LoginPage({
           </form>
 
           <div className="mt-8 rounded-[24px] border border-stone-900/10 bg-stone-50 p-5 text-sm leading-6 text-stone-600">
-            <p className="font-medium text-stone-900">Local MVP defaults</p>
+            <p className="font-medium text-stone-900">Supabase single-admin flow</p>
             <p className="mt-2">
-              Credentials come from environment variables and fall back to the example values in
-              `.env.example`. Add Supabase keys when you want to wire real auth, database, and
-              storage.
+              Create one email/password user in Supabase Auth and set that email as `ADMIN_EMAIL`.
+              The app admits only that user while keeping the existing login and logout flow.
             </p>
           </div>
         </section>

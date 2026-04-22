@@ -2,9 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createSession, destroySession, validateCredentials } from "@/lib/auth";
+import { requireAdminSession, signInAdmin, signOutAdmin } from "@/lib/auth";
 import { generateSongContent } from "@/lib/content-machine";
-import { createId, readDatabase, saveScheduledPost, saveSongBundle } from "@/lib/demo-store";
+import {
+  createId,
+  getGeneratedContentById,
+  saveScheduledPost,
+  saveSongBundle,
+} from "@/lib/demo-store";
 import { saveUploadedFile } from "@/lib/uploads";
 import type { Asset, ScheduledPost, Song } from "@/lib/types";
 
@@ -12,20 +17,22 @@ export const loginAction = async (formData: FormData) => {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "").trim();
 
-  if (!validateCredentials({ email, password })) {
+  const { error } = await signInAdmin({ email, password });
+
+  if (error) {
     redirect("/login?error=invalid");
   }
-
-  await createSession();
   redirect("/dashboard");
 };
 
 export const logoutAction = async () => {
-  await destroySession();
+  await signOutAdmin();
   redirect("/login");
 };
 
 export const uploadSongAction = async (formData: FormData) => {
+  await requireAdminSession();
+
   const title = String(formData.get("title") ?? "").trim();
   const releaseLink = String(formData.get("releaseLink") ?? "").trim();
   const audioFile = formData.get("audioFile");
@@ -104,6 +111,8 @@ export const uploadSongAction = async (formData: FormData) => {
 };
 
 export const schedulePostAction = async (formData: FormData) => {
+  await requireAdminSession();
+
   const generatedContentId = String(formData.get("generatedContentId") ?? "");
   const platform = String(formData.get("platform") ?? "") as ScheduledPost["platform"];
   const scheduledFor = String(formData.get("scheduledFor") ?? "");
@@ -112,8 +121,7 @@ export const schedulePostAction = async (formData: FormData) => {
     redirect("/scheduler?error=missing");
   }
 
-  const db = await readDatabase();
-  const content = db.generatedContent.find((item) => item.id === generatedContentId);
+  const content = await getGeneratedContentById(generatedContentId);
 
   if (!content) {
     redirect("/scheduler?error=missing");

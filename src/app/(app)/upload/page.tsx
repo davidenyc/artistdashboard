@@ -90,11 +90,11 @@ export default async function UploadPage({
 
       <SectionCard
         title="What happens next"
-        description="The v1 pipeline is intentionally simple so the app is easy to maintain and fast to demo locally."
+        description="The v1 pipeline stays intentionally simple so the app is easy to maintain while persisting everything in Supabase."
       >
         <div className="space-y-4 text-sm leading-6 text-stone-600">
           {[
-            "The upload action stores files locally under /public/uploads in demo mode.",
+            "The upload action stores files in the configured Supabase Storage bucket.",
             "Each song automatically receives three short-form concept variations.",
             "Each concept includes three caption tones: mysterious, emotional, and high-energy.",
             "Hashtags are generated per song and surfaced in the content library.",

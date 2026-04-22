@@ -1,91 +1,105 @@
 # 6dsix Content Machine
 
-6dsix Content Machine is a local MVP for managing music release content workflows. Upload a song bundle, auto-generate short-form post variations, queue scheduled posts, and track placeholder performance in one clean dashboard.
+6dsix Content Machine is a Next.js app for managing song-driven short-form marketing. Upload a song bundle, generate three content concepts with caption variants and hashtags, schedule posts, and track placeholder analytics.
 
 ## Stack
 
 - Next.js 16 App Router
 - TypeScript
 - Tailwind CSS 4
-- Supabase-ready environment variables and schema
-- Local JSON demo store for fast local MVP iteration
+- Supabase Auth
+- Supabase Postgres
+- Supabase Storage
 
-## What v1 includes
+## What is wired in this version
 
-- Single-admin authentication flow
-- Dashboard overview
-- Upload page for audio, cover art, supporting media, song title, and release link
-- Generation pipeline with:
-  - 3 short-form concepts per song
-  - 3 caption tones per concept: mysterious, emotional, high-energy
-  - hashtag suggestions
-- Content library page
-- Scheduler page
-- Analytics page with placeholder metrics schema
-- Database schema for songs, assets, generated content, scheduled posts, and post results
+- Single-admin email/password login through Supabase Auth
+- Protected app routes that admit only the configured admin email
+- Supabase-backed persistence for songs, assets, generated content, scheduled posts, and placeholder analytics rows
+- Supabase Storage uploads for audio, cover art, and supporting media
+- Existing dashboard, upload, library, scheduler, and analytics UX preserved
 
-## Local MVP behavior
+## Supabase assumptions
 
-This repo is wired for a fast local demo first:
+- The app is intentionally single-admin. Only the Supabase user whose email matches `ADMIN_EMAIL` can access the app.
+- Server-side data reads and writes use `SUPABASE_SERVICE_ROLE_KEY` from trusted server code to keep the migration simple and avoid a broad RLS refactor.
+- Storage uses a public bucket named `song-assets` by default. You can change that with `SUPABASE_STORAGE_BUCKET`.
+- Analytics remain placeholder records in `post_results`. No platform sync is included yet.
 
-- Auth uses `ADMIN_EMAIL` and `ADMIN_PASSWORD`
-- Uploaded files are stored locally in `public/uploads`
-- App records persist locally in `data/demo-db.json`
-- Demo seed data is auto-created on first load
+## Required environment variables
 
-When you are ready to move beyond local demo mode, use the Supabase schema in [supabase/schema.sql](/Users/davideclarkson/Documents/New project/sixdsix-content-machine/supabase/schema.sql) and provide the Supabase environment variables from `.env.example`.
-
-## Setup
-
-1. Copy the environment example and adjust values as needed.
+Copy the example file first:
 
 ```bash
 cp .env.example .env.local
 ```
 
-2. Install dependencies.
+Then set:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  You can keep this equal to the publishable/anon key if you want compatibility with older Supabase projects.
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_STORAGE_BUCKET`
+- `ADMIN_EMAIL`
+- `NEXT_PUBLIC_APP_URL`
+
+## Supabase setup
+
+1. Create a Supabase project.
+2. In Supabase SQL Editor, run [supabase/schema.sql](/Users/davideclarkson/Documents/New project/sixdsix-content-machine/supabase/schema.sql).
+3. In Supabase Auth, create one email/password user for the admin.
+4. Set that same email address as `ADMIN_EMAIL` in `.env.local`.
+5. Confirm the storage bucket name matches `SUPABASE_STORAGE_BUCKET`.
+6. Fill in the Supabase keys in `.env.local`.
+
+Example `.env.local` shape:
+
+```bash
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-or-anon-key
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+SUPABASE_STORAGE_BUCKET=song-assets
+ADMIN_EMAIL=admin@6dsix.com
+```
+
+## Local run
+
+1. Install dependencies:
 
 ```bash
 pnpm install
 ```
 
-3. Start the app.
+2. Start the app:
 
 ```bash
 pnpm dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000)
+3. Open [http://localhost:3000](http://localhost:3000)
+4. Sign in with the Supabase Auth admin user you created.
 
-Default local admin credentials come from `.env.example`:
+## Database tables
 
-- Email: `admin@6dsix.com`
-- Password: `changeme`
+The app persists to:
+
+- `songs`
+- `assets`
+- `generated_content`
+- `scheduled_posts`
+- `post_results`
 
 ## Scripts
 
-- `pnpm dev` - start the development server
-- `pnpm lint` - run ESLint
-- `pnpm typecheck` - run TypeScript checks
-- `pnpm build` - create a production build
+- `pnpm dev`
+- `pnpm lint`
+- `pnpm typecheck`
+- `pnpm build`
 
-## Supabase handoff notes
+## Verification notes
 
-The project includes a simple local repository implementation to keep the MVP working immediately. The next production-hardening step is to swap the local demo store calls with Supabase-backed queries and storage uploads while keeping the current page structure and server actions.
-
-Recommended production follow-up:
-
-1. Apply [supabase/schema.sql](/Users/davideclarkson/Documents/New project/sixdsix-content-machine/supabase/schema.sql) to your Supabase project.
-2. Replace demo auth with Supabase Auth for the single admin user.
-3. Replace local file writes with Supabase Storage uploads.
-4. Replace `demo-store.ts` reads/writes with Supabase queries.
-
-## Verification
-
-Before shipping, run:
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm build
-```
+`lint` and `typecheck` should run normally from this repo. `build` may still be blocked in this environment by the same machine-specific Next.js SWC loader issue previously observed on macOS arm64; if so, the app code and Supabase migration can still be verified through linting and typechecking.

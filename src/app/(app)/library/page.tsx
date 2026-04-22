@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Badge } from "@/components/badge";
 import { SectionCard } from "@/components/section-card";
 import { getLibraryView } from "@/lib/demo-store";
@@ -31,11 +30,10 @@ export default async function LibraryPage({
             <div className="space-y-4">
               {entry.coverArt ? (
                 <div className="overflow-hidden rounded-[24px] border border-stone-900/10 bg-stone-100">
-                  <Image
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
                     src={entry.coverArt.filePath}
                     alt={`${entry.song.title} cover art`}
-                    width={800}
-                    height={800}
                     className="h-auto w-full object-cover"
                   />
                 </div>

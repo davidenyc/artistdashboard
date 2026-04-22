@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { GeneratedContent } from "@/lib/types";
 
 const normalizeTag = (value: string) =>
@@ -48,7 +49,7 @@ export const generateSongContent = (songId: string, songTitle: string): Generate
   ];
 
   return concepts.map((concept, index) => ({
-    id: `${songId}_generated_${index + 1}_${Date.now()}`,
+    id: randomUUID(),
     songId,
     conceptNumber: index + 1,
     conceptTitle: concept.conceptTitle,

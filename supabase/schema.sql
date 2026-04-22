@@ -53,3 +53,12 @@ create table if not exists public.post_results (
   watch_time_seconds numeric(8,2) not null default 0,
   created_at timestamptz not null default timezone('utc', now())
 );
+
+create index if not exists idx_assets_song_id on public.assets(song_id);
+create index if not exists idx_generated_content_song_id on public.generated_content(song_id);
+create index if not exists idx_scheduled_posts_song_id on public.scheduled_posts(song_id);
+create index if not exists idx_post_results_scheduled_post_id on public.post_results(scheduled_post_id);
+
+insert into storage.buckets (id, name, public)
+values ('song-assets', 'song-assets', true)
+on conflict (id) do nothing;

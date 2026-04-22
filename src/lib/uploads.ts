@@ -1,8 +1,7 @@
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createId } from "@/lib/demo-store";
-
-const uploadRoot = path.join(process.cwd(), "public", "uploads");
+import { env } from "@/lib/env";
+import { createSupabaseAdminClient } from "@/lib/supabase";
 
 const sanitize = (value: string) => value.replace(/[^a-zA-Z0-9._-]/g, "-").toLowerCase();
 
@@ -11,17 +10,27 @@ export const saveUploadedFile = async (file: File, folder: string) => {
     throw new Error("Uploaded file is empty.");
   }
 
-  const bytes = await file.arrayBuffer();
   const extension = path.extname(file.name);
-  const targetDir = path.join(uploadRoot, folder);
-  const targetPath = path.join(targetDir, `${createId("upload")}${sanitize(extension)}`);
+  const storagePath = `${folder}/${createId("upload")}${extension ? sanitize(extension) : ""}`;
+  const supabase = createSupabaseAdminClient();
 
-  await mkdir(targetDir, { recursive: true });
-  await writeFile(targetPath, Buffer.from(bytes));
+  const { error } = await supabase.storage
+    .from(env.storageBucket)
+    .upload(storagePath, Buffer.from(await file.arrayBuffer()), {
+      contentType: file.type || "application/octet-stream",
+      cacheControl: "3600",
+      upsert: false,
+    });
+
+  if (error) {
+    throw error;
+  }
+
+  const { data } = supabase.storage.from(env.storageBucket).getPublicUrl(storagePath);
 
   return {
     fileName: file.name,
-    filePath: targetPath.replace(path.join(process.cwd(), "public"), ""),
+    filePath: data.publicUrl,
     mimeType: file.type || "application/octet-stream",
   };
 };

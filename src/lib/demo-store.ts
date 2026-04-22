@@ -1,49 +1,157 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { seedDatabase } from "@/lib/seed";
+import { randomUUID } from "node:crypto";
+import { createSupabaseAdminClient } from "@/lib/supabase";
 import type {
   AppDatabase,
   Asset,
+  CaptionVariant,
   DashboardMetrics,
   GeneratedContent,
+  PostResult,
   ScheduledPost,
   Song,
 } from "@/lib/types";
 
-const dataDir = path.join(process.cwd(), "data");
-const uploadsDir = path.join(process.cwd(), "public", "uploads");
-const dbPath = path.join(dataDir, "demo-db.json");
-
-const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-
-const ensureDirs = async () => {
-  await mkdir(dataDir, { recursive: true });
-  await mkdir(uploadsDir, { recursive: true });
+type SongRow = {
+  id: string;
+  title: string;
+  release_link: string;
+  created_at: string;
+  status: Song["status"];
 };
 
-export const ensureDemoDatabase = async () => {
-  await ensureDirs();
+type AssetRow = {
+  id: string;
+  song_id: string;
+  kind: Asset["kind"];
+  label: string;
+  file_name: string;
+  file_path: string;
+  mime_type: string;
+  created_at: string;
+};
 
-  try {
-    await readFile(dbPath, "utf8");
-  } catch {
-    await writeFile(dbPath, JSON.stringify(seedDatabase, null, 2), "utf8");
-  }
+type GeneratedContentRow = {
+  id: string;
+  song_id: string;
+  concept_number: number;
+  concept_title: string;
+  hook: string;
+  shot_idea: string;
+  captions: CaptionVariant[];
+  hashtags: string[];
+  created_at: string;
+};
+
+type ScheduledPostRow = {
+  id: string;
+  song_id: string;
+  generated_content_id: string;
+  platform: ScheduledPost["platform"];
+  scheduled_for: string;
+  status: ScheduledPost["status"];
+  created_at: string;
+};
+
+type PostResultRow = {
+  id: string;
+  scheduled_post_id: string;
+  views: number;
+  likes: number;
+  comments: number;
+  shares: number;
+  saves: number;
+  click_through_rate: number;
+  watch_time_seconds: number;
+  created_at: string;
+};
+
+const toSong = (row: SongRow): Song => ({
+  id: row.id,
+  title: row.title,
+  releaseLink: row.release_link,
+  createdAt: row.created_at,
+  status: row.status,
+});
+
+const toAsset = (row: AssetRow): Asset => ({
+  id: row.id,
+  songId: row.song_id,
+  kind: row.kind,
+  label: row.label,
+  fileName: row.file_name,
+  filePath: row.file_path,
+  mimeType: row.mime_type,
+  createdAt: row.created_at,
+});
+
+const toGeneratedContent = (row: GeneratedContentRow): GeneratedContent => ({
+  id: row.id,
+  songId: row.song_id,
+  conceptNumber: row.concept_number,
+  conceptTitle: row.concept_title,
+  hook: row.hook,
+  shotIdea: row.shot_idea,
+  captions: row.captions,
+  hashtags: row.hashtags,
+  createdAt: row.created_at,
+});
+
+const toScheduledPost = (row: ScheduledPostRow): ScheduledPost => ({
+  id: row.id,
+  songId: row.song_id,
+  generatedContentId: row.generated_content_id,
+  platform: row.platform,
+  scheduledFor: row.scheduled_for,
+  status: row.status,
+  createdAt: row.created_at,
+});
+
+const toPostResult = (row: PostResultRow): PostResult => ({
+  id: row.id,
+  scheduledPostId: row.scheduled_post_id,
+  views: row.views,
+  likes: row.likes,
+  comments: row.comments,
+  shares: row.shares,
+  saves: row.saves,
+  clickThroughRate: Number(row.click_through_rate),
+  watchTimeSeconds: Number(row.watch_time_seconds),
+  createdAt: row.created_at,
+});
+
+export const createId = (prefix?: string) => {
+  void prefix;
+  return randomUUID();
 };
 
 export const readDatabase = async (): Promise<AppDatabase> => {
-  await ensureDemoDatabase();
-  const file = await readFile(dbPath, "utf8");
-  return JSON.parse(file) as AppDatabase;
-};
+  const supabase = createSupabaseAdminClient();
+  const [songsRes, assetsRes, generatedRes, scheduledRes, resultsRes] = await Promise.all([
+    supabase.from("songs").select("*").order("created_at", { ascending: false }),
+    supabase.from("assets").select("*").order("created_at", { ascending: false }),
+    supabase.from("generated_content").select("*").order("created_at", { ascending: false }),
+    supabase.from("scheduled_posts").select("*").order("scheduled_for", { ascending: true }),
+    supabase.from("post_results").select("*").order("created_at", { ascending: false }),
+  ]);
 
-export const writeDatabase = async (db: AppDatabase) => {
-  await ensureDemoDatabase();
-  await writeFile(dbPath, JSON.stringify(db, null, 2), "utf8");
-};
+  if (songsRes.error) throw songsRes.error;
+  if (assetsRes.error) throw assetsRes.error;
+  if (generatedRes.error) throw generatedRes.error;
+  if (scheduledRes.error) throw scheduledRes.error;
+  if (resultsRes.error) throw resultsRes.error;
 
-export const createId = (prefix: string) =>
-  `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
+  return {
+    songs: (songsRes.data ?? []).map((row) => toSong(row as SongRow)),
+    assets: (assetsRes.data ?? []).map((row) => toAsset(row as AssetRow)),
+    generatedContent: (generatedRes.data ?? []).map((row) =>
+      toGeneratedContent(row as GeneratedContentRow),
+    ),
+    scheduledPosts: (scheduledRes.data ?? []).map((row) =>
+      toScheduledPost(row as ScheduledPostRow),
+    ),
+    postResults: (resultsRes.data ?? []).map((row) => toPostResult(row as PostResultRow)),
+  };
+};
 
 export const saveSongBundle = async ({
   song,
@@ -54,27 +162,93 @@ export const saveSongBundle = async ({
   assets: Asset[];
   generatedContent: GeneratedContent[];
 }) => {
-  const db = await readDatabase();
+  const supabase = createSupabaseAdminClient();
 
-  db.songs.unshift(song);
-  db.assets.unshift(...assets);
-  db.generatedContent.unshift(...generatedContent);
+  const { error: songError } = await supabase.from("songs").insert({
+    id: song.id,
+    title: song.title,
+    release_link: song.releaseLink,
+    created_at: song.createdAt,
+    status: song.status,
+  });
 
-  await writeDatabase(db);
-  return clone(song);
+  if (songError) throw songError;
+
+  if (assets.length > 0) {
+    const { error: assetsError } = await supabase.from("assets").insert(
+      assets.map((asset) => ({
+        id: asset.id,
+        song_id: asset.songId,
+        kind: asset.kind,
+        label: asset.label,
+        file_name: asset.fileName,
+        file_path: asset.filePath,
+        mime_type: asset.mimeType,
+        created_at: asset.createdAt,
+      })),
+    );
+
+    if (assetsError) throw assetsError;
+  }
+
+  if (generatedContent.length > 0) {
+    const { error: contentError } = await supabase.from("generated_content").insert(
+      generatedContent.map((item) => ({
+        id: item.id,
+        song_id: item.songId,
+        concept_number: item.conceptNumber,
+        concept_title: item.conceptTitle,
+        hook: item.hook,
+        shot_idea: item.shotIdea,
+        captions: item.captions,
+        hashtags: item.hashtags,
+        created_at: item.createdAt,
+      })),
+    );
+
+    if (contentError) throw contentError;
+  }
+
+  return song;
+};
+
+export const getGeneratedContentById = async (generatedContentId: string) => {
+  const supabase = createSupabaseAdminClient();
+  const { data, error } = await supabase
+    .from("generated_content")
+    .select("*")
+    .eq("id", generatedContentId)
+    .maybeSingle();
+
+  if (error || !data) {
+    return null;
+  }
+
+  return toGeneratedContent(data as GeneratedContentRow);
 };
 
 export const saveScheduledPost = async (scheduledPost: ScheduledPost) => {
-  const db = await readDatabase();
-  db.scheduledPosts.unshift(scheduledPost);
+  const supabase = createSupabaseAdminClient();
 
-  const song = db.songs.find((entry) => entry.id === scheduledPost.songId);
-  if (song && song.status === "generated") {
-    song.status = "scheduled";
-  }
+  const { error } = await supabase.from("scheduled_posts").insert({
+    id: scheduledPost.id,
+    song_id: scheduledPost.songId,
+    generated_content_id: scheduledPost.generatedContentId,
+    platform: scheduledPost.platform,
+    scheduled_for: scheduledPost.scheduledFor,
+    status: scheduledPost.status,
+    created_at: scheduledPost.createdAt,
+  });
 
-  await writeDatabase(db);
-  return clone(scheduledPost);
+  if (error) throw error;
+
+  await supabase
+    .from("songs")
+    .update({ status: "scheduled" })
+    .eq("id", scheduledPost.songId)
+    .eq("status", "generated");
+
+  return scheduledPost;
 };
 
 export const getDashboardMetrics = async (): Promise<DashboardMetrics> => {
@@ -112,44 +286,42 @@ export const getLibraryView = async () => {
 
 export const getSchedulerView = async () => {
   const db = await readDatabase();
-  const scheduledPosts = db.scheduledPosts.map((scheduledPost) => ({
-    ...scheduledPost,
-    song: db.songs.find((song) => song.id === scheduledPost.songId) ?? null,
-    content:
-      db.generatedContent.find((item) => item.id === scheduledPost.generatedContentId) ?? null,
-    result: db.postResults.find((item) => item.scheduledPostId === scheduledPost.id) ?? null,
-  }));
 
   return {
     songs: db.songs,
     generatedContent: db.generatedContent,
-    scheduledPosts,
+    scheduledPosts: db.scheduledPosts.map((scheduledPost) => ({
+      ...scheduledPost,
+      song: db.songs.find((song) => song.id === scheduledPost.songId) ?? null,
+      content:
+        db.generatedContent.find((item) => item.id === scheduledPost.generatedContentId) ?? null,
+      result: db.postResults.find((item) => item.scheduledPostId === scheduledPost.id) ?? null,
+    })),
   };
 };
 
 export const getAnalyticsView = async () => {
   const db = await readDatabase();
 
-  const rows = db.postResults.map((result) => {
-    const scheduledPost =
-      db.scheduledPosts.find((item) => item.id === result.scheduledPostId) ?? null;
-    const song = scheduledPost
-      ? db.songs.find((entry) => entry.id === scheduledPost.songId) ?? null
-      : null;
-    const content = scheduledPost
-      ? db.generatedContent.find((entry) => entry.id === scheduledPost.generatedContentId) ?? null
-      : null;
-
-    return {
-      result,
-      scheduledPost,
-      song,
-      content,
-    };
-  });
-
   return {
-    results: rows,
+    results: db.postResults.map((result) => {
+      const scheduledPost =
+        db.scheduledPosts.find((item) => item.id === result.scheduledPostId) ?? null;
+      const song = scheduledPost
+        ? db.songs.find((entry) => entry.id === scheduledPost.songId) ?? null
+        : null;
+      const content = scheduledPost
+        ? db.generatedContent.find((entry) => entry.id === scheduledPost.generatedContentId) ??
+          null
+        : null;
+
+      return {
+        result,
+        scheduledPost,
+        song,
+        content,
+      };
+    }),
     metricsSchema: [
       { name: "views", description: "Top-of-funnel reach from short-form posts." },
       { name: "likes", description: "Fast quality signal for creative resonance." },
