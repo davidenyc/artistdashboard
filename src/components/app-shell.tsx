@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/actions";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
@@ -22,14 +23,17 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => (
               Local MVP for song-driven short-form marketing
             </h1>
           </div>
-          <form action={logoutAction}>
-            <button
-              type="submit"
-              className="app-secondary-button rounded-full px-4 py-2 text-sm font-medium transition"
-            >
-              Log out
-            </button>
-          </form>
+          <div className="flex flex-col items-start gap-3 lg:items-end">
+            <ThemeSwitcher />
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="app-secondary-button rounded-full px-4 py-2 text-sm font-medium transition"
+              >
+                Log out
+              </button>
+            </form>
+          </div>
         </div>
         <nav className="mt-6 flex flex-wrap gap-2">
           {navItems.map((item) => (

@@ -49,8 +49,8 @@ Then set:
 ## Supabase setup
 
 1. Create a Supabase project.
-2. In Supabase SQL Editor, run [supabase/schema.sql](/Users/davideclarkson/Documents/New project/sixdsix-content-machine/supabase/schema.sql).
-   If you already ran an older version of the schema, also run [20260422_slice3_content_generation.sql](/Users/davideclarkson/Documents/New project/sixdsix-content-machine/supabase/migrations/20260422_slice3_content_generation.sql).
+2. In Supabase SQL Editor, run [supabase/schema.sql](/Users/davideclarkson/Documents/artist dashboard/artist-dashboard/supabase/schema.sql).
+   If you already ran an older version of the schema, also run [20260422_slice3_content_generation.sql](/Users/davideclarkson/Documents/artist dashboard/artist-dashboard/supabase/migrations/20260422_slice3_content_generation.sql).
 3. In Supabase Auth, create one email/password user for the admin.
 4. Set that same email address as `ADMIN_EMAIL` in `.env.local`.
 5. Confirm the storage bucket name matches `SUPABASE_STORAGE_BUCKET`.
