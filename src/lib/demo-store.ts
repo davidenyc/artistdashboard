@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { generateSongContent } from "@/lib/content-machine";
+import { env, hasSupabaseConfig } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase";
 import type {
   AppDatabase,
@@ -10,6 +12,82 @@ import type {
   ScheduledPost,
   Song,
 } from "@/lib/types";
+
+const sampleCreatedAt = "2026-04-22T18:30:00.000Z";
+const sampleSongId = "demo-song-midnight-wire";
+const sampleGeneratedContent = generateSongContent({
+  songId: sampleSongId,
+  songTitle: "Midnight Wire",
+});
+
+const fallbackDatabase: AppDatabase = {
+  songs: [
+    {
+      id: sampleSongId,
+      title: "Midnight Wire",
+      releaseLink: "https://open.spotify.com/track/demo-midnight-wire",
+      createdAt: sampleCreatedAt,
+      status: "scheduled",
+    },
+  ],
+  assets: [
+    {
+      id: "demo-asset-cover",
+      songId: sampleSongId,
+      kind: "coverArt",
+      label: "Cover art",
+      fileName: "midnight-wire-cover.jpg",
+      filePath: `${env.storageBucket}/demo/midnight-wire-cover.jpg`,
+      mimeType: "image/jpeg",
+      createdAt: sampleCreatedAt,
+    },
+    {
+      id: "demo-asset-audio",
+      songId: sampleSongId,
+      kind: "audio",
+      label: "Master audio",
+      fileName: "midnight-wire.wav",
+      filePath: `${env.storageBucket}/demo/midnight-wire.wav`,
+      mimeType: "audio/wav",
+      createdAt: sampleCreatedAt,
+    },
+  ],
+  generatedContent: sampleGeneratedContent,
+  scheduledPosts: [
+    {
+      id: "demo-scheduled-instagram",
+      songId: sampleSongId,
+      generatedContentId: sampleGeneratedContent[0]?.id ?? "demo-concept-1",
+      platform: "instagram_reel",
+      scheduledFor: "2026-04-24T16:00:00.000Z",
+      status: "ready",
+      createdAt: sampleCreatedAt,
+    },
+    {
+      id: "demo-scheduled-tiktok",
+      songId: sampleSongId,
+      generatedContentId: sampleGeneratedContent[1]?.id ?? "demo-concept-2",
+      platform: "tiktok",
+      scheduledFor: "2026-04-25T19:30:00.000Z",
+      status: "posted",
+      createdAt: sampleCreatedAt,
+    },
+  ],
+  postResults: [
+    {
+      id: "demo-result-tiktok",
+      scheduledPostId: "demo-scheduled-tiktok",
+      views: 18420,
+      likes: 2310,
+      comments: 142,
+      shares: 318,
+      saves: 406,
+      clickThroughRate: 4.8,
+      watchTimeSeconds: 12.6,
+      createdAt: "2026-04-25T22:00:00.000Z",
+    },
+  ],
+};
 
 type SongRow = {
   id: string;
@@ -131,6 +209,10 @@ export const createId = (prefix?: string) => {
 };
 
 export const readDatabase = async (): Promise<AppDatabase> => {
+  if (env.demoMode || !hasSupabaseConfig) {
+    return fallbackDatabase;
+  }
+
   const supabase = createSupabaseAdminClient();
   const [songsRes, assetsRes, generatedRes, scheduledRes, resultsRes] = await Promise.all([
     supabase.from("songs").select("*").order("created_at", { ascending: false }),

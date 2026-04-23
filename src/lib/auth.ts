@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { env } from "@/lib/env";
+import { env, hasSupabaseConfig } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase";
 
 export const signInAdmin = async ({
@@ -30,7 +30,7 @@ export const signOutAdmin = async () => {
 };
 
 export const getCurrentAdminUser = async () => {
-  if (env.demoMode) {
+  if (env.demoMode || !hasSupabaseConfig) {
     return {
       id: "demo-admin",
       email: env.adminEmail,
