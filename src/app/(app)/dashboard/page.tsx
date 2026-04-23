@@ -62,19 +62,19 @@ export default async function DashboardPage() {
                 <div className="flex gap-2">
                   <Link
                     href={`/songs/${entry.song.id}`}
-                    className="rounded-full border border-stone-900/10 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-900 hover:text-stone-50"
+                    className="app-secondary-button rounded-full px-4 py-2 text-sm font-medium transition"
                   >
                     View song
                   </Link>
                   <Link
                     href="/library"
-                    className="rounded-full border border-stone-900/10 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-900 hover:text-stone-50"
+                    className="app-secondary-button rounded-full px-4 py-2 text-sm font-medium transition"
                   >
                     View content
                   </Link>
                   <Link
                     href="/scheduler"
-                    className="rounded-full bg-stone-900 px-4 py-2 text-sm font-medium text-stone-50 transition hover:bg-stone-700"
+                    className="app-primary-button rounded-full px-4 py-2 text-sm font-medium transition"
                   >
                     Schedule
                   </Link>
@@ -91,9 +91,9 @@ export default async function DashboardPage() {
           <div className="space-y-4">
             <Link
               href="/upload"
-              className="block rounded-[24px] bg-stone-900 px-5 py-5 text-stone-50 transition hover:bg-stone-700"
+              className="app-primary-button block rounded-[24px] px-5 py-5 transition"
             >
-              <p className="text-sm uppercase tracking-[0.2em] text-stone-300">Start</p>
+              <p className="text-sm uppercase tracking-[0.2em] text-white/75">Start</p>
               <p className="mt-2 text-lg font-semibold">Upload a new song bundle</p>
             </Link>
             {upcomingPosts.map((post) => (

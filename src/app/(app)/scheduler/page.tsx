@@ -18,12 +18,12 @@ export default async function SchedulerPage({
         description="Pick a generated content concept, select the channel, and lock in a publish time."
       >
         {scheduled === "1" ? (
-          <div className="mb-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="app-alert-success mb-4 rounded-2xl px-4 py-3 text-sm">
             Scheduled post created successfully.
           </div>
         ) : null}
         {error === "missing" ? (
-          <div className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="app-alert-error mb-4 rounded-2xl px-4 py-3 text-sm">
             Choose a concept, platform, and date/time before saving the post.
           </div>
         ) : null}
@@ -73,7 +73,7 @@ export default async function SchedulerPage({
 
           <button
             type="submit"
-            className="rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-stone-50 transition hover:bg-stone-700"
+            className="app-primary-button rounded-full px-5 py-3 text-sm font-medium transition"
           >
             Save planned post
           </button>

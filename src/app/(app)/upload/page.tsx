@@ -74,14 +74,14 @@ export default async function UploadPage({
           </label>
 
           {error === "missing" ? (
-            <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p className="app-alert-error rounded-2xl px-4 py-3 text-sm">
               Add a song title, release link, audio file, and cover art before generating content.
             </p>
           ) : null}
 
           <button
             type="submit"
-            className="rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-stone-50 transition hover:bg-stone-700"
+            className="app-primary-button rounded-full px-5 py-3 text-sm font-medium transition"
           >
             Upload and generate content
           </button>
@@ -100,7 +100,7 @@ export default async function UploadPage({
             "Hashtags are generated per song and surfaced in the content library.",
             "Scheduled posts appear immediately on the scheduler and dashboard.",
           ].map((item) => (
-            <div key={item} className="rounded-[22px] border border-stone-900/10 bg-stone-50 p-4">
+            <div key={item} className="app-soft-surface rounded-[22px] p-4">
               {item}
             </div>
           ))}

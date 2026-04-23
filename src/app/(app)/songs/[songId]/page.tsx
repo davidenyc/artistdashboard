@@ -31,12 +31,12 @@ export default async function SongDetailPage({
   return (
     <div className="space-y-6">
       {query.created === "1" ? (
-        <div className="rounded-[24px] border border-emerald-900/10 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
+        <div className="app-alert-success rounded-[24px] px-5 py-4 text-sm">
           Song uploaded successfully. Your first batch of content ideas is ready below.
         </div>
       ) : null}
       {query.generated === "1" ? (
-        <div className="rounded-[24px] border border-emerald-900/10 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
+        <div className="app-alert-success rounded-[24px] px-5 py-4 text-sm">
           Content ideas regenerated and saved to the database.
         </div>
       ) : null}
@@ -81,14 +81,14 @@ export default async function SongDetailPage({
                 <input type="hidden" name="songId" value={detail.song.id} />
                 <button
                   type="submit"
-                  className="rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-stone-50 transition hover:bg-stone-700"
+                  className="app-primary-button rounded-full px-5 py-3 text-sm font-medium transition"
                 >
                   {hasGeneratedContent ? "Regenerate Content Ideas" : "Generate Content Ideas"}
                 </button>
               </form>
               <Link
                 href="/library"
-                className="rounded-full border border-stone-900/10 px-5 py-3 text-sm font-medium text-stone-700 transition hover:bg-stone-900 hover:text-stone-50"
+                className="app-secondary-button rounded-full px-5 py-3 text-sm font-medium transition"
               >
                 Back to library
               </Link>

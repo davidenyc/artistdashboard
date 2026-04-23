@@ -1,8 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8f5ef;
-  --foreground: #1f150f;
+  --background: #fcf6ff;
+  --foreground: #50486a;
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-strong: #fff9ff;
+  --surface-soft: #f3ebff;
+  --border-soft: rgba(119, 99, 160, 0.18);
+  --text-muted: #7d7394;
+  --primary: #b7a1f7;
+  --primary-strong: #9d84ea;
+  --primary-text: #fffdfd;
+  --secondary: #ffe3f0;
+  --secondary-strong: #f4c9de;
+  --success-bg: #e8fff3;
+  --success-text: #557b68;
+  --error-bg: #fff0f5;
+  --error-text: #9a5f79;
 }
 
 @theme inline {
@@ -16,6 +30,81 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), sans-serif;
+}
+
+.app-shell-bg {
+  background:
+    radial-gradient(circle at top left, rgba(255, 209, 226, 0.75), transparent 28%),
+    radial-gradient(circle at top right, rgba(197, 230, 255, 0.55), transparent 32%),
+    linear-gradient(180deg, #fcf6ff 0%, #f8f9ff 48%, #fdf3f8 100%);
+}
+
+.app-card {
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  box-shadow: 0 22px 60px rgba(173, 153, 212, 0.16);
+}
+
+.app-soft-surface {
+  border: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+}
+
+.app-primary-button {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.app-primary-button:hover {
+  background: var(--primary-strong);
+}
+
+.app-secondary-button {
+  border: 1px solid var(--border-soft);
+  background: var(--surface-strong);
+  color: var(--foreground);
+}
+
+.app-secondary-button:hover {
+  background: var(--secondary);
+}
+
+.app-badge {
+  background: linear-gradient(135deg, var(--primary) 0%, #f4bfd5 100%);
+  color: var(--primary-text);
+}
+
+.app-mini-pill {
+  border: 1px solid var(--border-soft);
+  background: var(--surface-strong);
+  color: var(--foreground);
+}
+
+.app-input {
+  border: 1px solid var(--border-soft);
+  background: var(--surface-strong);
+  color: var(--foreground);
+}
+
+.app-input:focus {
+  border-color: rgba(157, 132, 234, 0.75);
+  outline: none;
+}
+
+.app-alert-success {
+  border: 1px solid rgba(123, 190, 151, 0.22);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.app-alert-error {
+  border: 1px solid rgba(208, 145, 171, 0.22);
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.app-muted-text {
+  color: var(--text-muted);
 }
 
 a,

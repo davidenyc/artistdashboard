@@ -15,7 +15,7 @@ export default async function LibraryPage({
   return (
     <div className="space-y-6">
       {created === "1" ? (
-        <div className="rounded-[24px] border border-emerald-900/10 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
+        <div className="app-alert-success rounded-[24px] px-5 py-4 text-sm">
           Song bundle uploaded and content generated. Review the concepts below and move your
           favorites into the scheduler.
         </div>
@@ -59,7 +59,7 @@ export default async function LibraryPage({
                 </div>
                 <Link
                   href={`/songs/${entry.song.id}`}
-                  className="mt-4 inline-flex rounded-full border border-stone-900/10 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-900 hover:text-stone-50"
+                  className="app-secondary-button mt-4 inline-flex rounded-full px-4 py-2 text-sm font-medium transition"
                 >
                   Open song detail
                 </Link>
